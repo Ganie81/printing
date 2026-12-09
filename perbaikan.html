@@ -80,16 +80,16 @@ td{font-size:14px;font-weight:700}
 <section class="page active" id="overview">
 <div class="grid kpis">
 <div class="card"><div class="kpihead">TOTAL QTY <span class="kpiicon">▦</span></div><div class="value" id="kQty">—</div><div class="hint">Akumulasi jumlah hasil kerja</div></div>
-<div class="card"><div class="kpihead">TOTAL PENCAPAIAN <span class="kpiicon">✦</span></div><div class="value" id="kScore">—</div><div class="hint">Qty × Point produk</div></div>
+<div class="card"><div class="kpihead">TOTAL PENCAPAIAN <span class="kpiicon">✦</span></div><div class="value" id="kScore">—</div><div class="hint">Qty × Point 1 × Point 2</div></div>
 <div class="card"><div class="kpihead">JUMLAH LAPORAN <span class="kpiicon">▤</span></div><div class="value" id="kRows">—</div><div class="hint">Baris pekerjaan sesuai filter</div></div>
 <div class="card"><div class="kpihead">RATA-RATA POIN / QTY <span class="kpiicon">⌁</span></div><div class="value" id="kAvg">—</div><div class="hint">Total pencapaian ÷ total QTY</div></div>
 </div>
 <div class="grid sectiongrid">
-<div class="card"><h3>Tren Pencapaian</h3><div class="desc">Total poin berdasarkan tanggal laporan</div><div class="chartbox"><canvas id="trendChart"></canvas></div></div>
+<div class="card"><h3>Tren Pencapaian</h3><div class="desc">Total pencapaian berdasarkan tanggal laporan</div><div class="chartbox"><canvas id="trendChart"></canvas></div></div>
 <div class="card"><h3>Kontribusi Brand</h3><div class="desc">Proporsi pencapaian menurut level harga</div><div class="chartbox"><canvas id="brandChart"></canvas></div></div>
 </div>
 <div class="grid two">
-<div class="card"><h3>Top 5 Pencapaian Nama</h3><div class="desc">Peringkat berdasarkan total Qty × Point</div><div class="ranklist" id="topNames"></div></div>
+<div class="card"><h3>Top 5 Pencapaian Nama</h3><div class="desc">Peringkat berdasarkan total QTY × POINT 1 × POINT 2</div><div class="ranklist" id="topNames"></div></div>
 <div class="card"><h3>Top 5 Brand</h3><div class="desc">Brand dengan total pencapaian tertinggi</div><div class="ranklist" id="topBrands"></div></div>
 </div></section>
 <section class="page" id="analysis">
@@ -100,10 +100,10 @@ td{font-size:14px;font-weight:700}
 <div class="card"><h3>Komposisi Defect</h3><div class="desc">Top kategori defect berdasarkan Qty</div><div class="chartbox"><canvas id="defectChart"></canvas></div></div>
 </div></section>
 <section class="page" id="records">
-<div class="card"><h3>Rincian Data Hasil Kerja</h3><div class="desc">Data dari tab Form Responses 1 · Lampiran ditampilkan sebagai tautan bila tersedia</div><div class="tablewrap"><table><thead><tr><th>TANGGAL</th><th>NAMA</th><th>DEFECT</th><th>BRAND</th><th>QTY</th><th>POINT</th><th>PENCAPAIAN</th><th>TINDAKAN</th><th>RESEP</th><th>CATATAN</th><th>LAMPIRAN</th></tr></thead><tbody id="dataRows"><tr><td colspan="11" class="empty">Menunggu data…</td></tr></tbody></table></div><div class="small" id="tableSummary" style="margin-top:10px"></div></div>
+<div class="card"><h3>Rincian Data Hasil Kerja</h3><div class="desc">Data dari tab Form Responses 1 · Lampiran ditampilkan sebagai tautan bila tersedia</div><div class="tablewrap"><table><thead><tr><th>TANGGAL</th><th>NAMA</th><th>DEFECT</th><th>BRAND</th><th>QTY</th><th>POINT 1</th><th>POINT 2</th><th>PENCAPAIAN</th><th>TINDAKAN</th><th>RESEP</th><th>CATATAN</th><th>LAMPIRAN</th></tr></thead><tbody id="dataRows"><tr><td colspan="12" class="empty">Menunggu data…</td></tr></tbody></table></div><div class="small" id="tableSummary" style="margin-top:10px"></div></div>
 </section>
 <section class="page" id="points">
-<div class="card"><h3>Master Point Brand</h3><div class="desc">Level point sesuai ketentuan yang diberikan</div><div class="tablewrap"><table style="min-width:350px"><thead><tr><th>BRAND</th><th class="num">POINT</th><th>LEVEL</th></tr></thead><tbody id="pointRows"></tbody></table></div><p class="small">Pencapaian setiap baris dihitung otomatis: QTY × POINT.</p></div>
+<div class="grid two"><div class="card"><h3>Master Point 1 — Brand</h3><div class="desc">Nilai point berdasarkan BRAND / LEVEL POINT dari Google Sheets</div><div class="tablewrap"><table style="min-width:350px"><thead><tr><th>BRAND</th><th class="num">POINT 1</th><th>LEVEL</th></tr></thead><tbody id="pointRows"></tbody></table></div></div><div class="card"><h3>Master Point 2 — Tindakan</h3><div class="desc">Nilai point berdasarkan kolom TINDAKAN dari Google Sheets</div><div class="tablewrap"><table style="min-width:350px"><thead><tr><th>TINDAKAN</th><th class="num">POINT 2</th></tr></thead><tbody id="actionPointRows"></tbody></table></div></div></div><div class="card" style="margin-top:14px"><b>Rumus Pencapaian:</b> QTY × POINT 1 (BRAND) × POINT 2 (TINDAKAN).</div>
 </section>
 </main>
 <div class="foot">PT BEHAESTEX · SUB DEPT PRINTING · UNIT PERBAIKAN · Dashboard Pencapaian Hasil Kerja</div>
@@ -111,6 +111,7 @@ td{font-size:14px;font-weight:700}
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyyZHhzAWrtkQ8qVFbqZsYOI_gWv2cdcFTkwMhvI3R90Bd4HS-SgnmWMaYsdUEV-0nd-A/exec";
 const POINTS = {"BHS EXC":12,"BHS CLS":10,"BHS INT":9,"BHS NEO":8,"BHS CSM":7,"ASB":6,"ASPRE 940":5,"ASPRE 925":4,"AS IDM/KMB":2,"AS FIT SRI":1};
+const ACTION_POINTS = {"TOUCHING":10,"PRT ULANG":20,"CLEANING":1,"SETRIKA":1,"PRT BLOK + PRT ULANG":30,"PRT SO":40};
 const $=id=>document.getElementById(id); let allRows=[],filtered=[],locked=false;
 const fmt=n=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
 const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,' ');
@@ -129,8 +130,10 @@ function normalizeRow(o){
  const entries={};Object.keys(o||{}).forEach(k=>entries[norm(k)]=o[k]);
  const get=(...keys)=>{for(let k of keys){let v=entries[norm(k)];if(v!==undefined)return v}return ''};
  const brand=String(get('BRAND')).trim();const qty=Number(String(get('QTY')).replace(',','.'))||0;
+ const tindakan=String(get('TINDAKAN')).trim();
  const point=POINTS[norm(brand)]??0;
- return {timestamp:get('Timestamp','TIMESTAMP'),date:parseDate(get('Timestamp','TIMESTAMP')),nama:String(get('NAMA')).trim(),defect:String(get('DEFECT')).trim(),brand,qty,point,score:qty*point,tindakan:String(get('TINDAKAN')).trim(),resep:String(get('RESEP')).trim(),catatan:String(get('CATATAN')).trim(),lampiran:String(get('LAMPIRAN')).trim()};
+ const point2=ACTION_POINTS[norm(tindakan)]??0;
+ return {timestamp:get('Timestamp','TIMESTAMP'),date:parseDate(get('Timestamp','TIMESTAMP')),nama:String(get('NAMA')).trim(),defect:String(get('DEFECT')).trim(),brand,qty,point,point2,score:qty*point*point2,tindakan,resep:String(get('RESEP')).trim(),catatan:String(get('CATATAN')).trim(),lampiran:String(get('LAMPIRAN')).trim()};
 }
 async function loadData(){
  $('refreshBtn').disabled=true;setStatus('Mengambil data dari Google Apps Script…');
@@ -158,7 +161,7 @@ function render(){
  $('kQty').textContent=fmt(qty);$('kScore').textContent=fmt(score);$('kRows').textContent=fmt(filtered.length);$('kAvg').textContent=qty?fmt(score/qty):'0';
  drawLine('trendChart',trendData());drawDonut('brandChart',group('brand'));drawBars('nameChart',group('nama').slice(0,12));drawBars('qtyBrandChart',group('brand','qty'));drawDonut('actionChart',group('tindakan'));drawBars('defectChart',group('defect','qty').slice(0,10));
  rank('topNames',group('nama').slice(0,5));rank('topBrands',group('brand').slice(0,5));
- $('dataRows').innerHTML=filtered.length?filtered.slice().sort((a,b)=>(b.date?.getTime()||0)-(a.date?.getTime()||0)).map(r=>`<tr><td>${esc(r.date?r.date.toLocaleDateString('id-ID'):(r.timestamp||'-'))}</td><td>${esc(r.nama)}</td><td>${esc(r.defect)}</td><td><span class="pill">${esc(r.brand)}</span></td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.point)}</td><td class="num"><b>${fmt(r.score)}</b></td><td>${esc(r.tindakan)}</td><td>${esc(r.resep)}</td><td>${esc(r.catatan)}</td><td>${r.lampiran?`<a style="color:#8ce6b4" href="${esc(r.lampiran)}" target="_blank" rel="noopener">Buka</a>`:'-'}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">Tidak ada data untuk filter ini.</td></tr>';
+ $('dataRows').innerHTML=filtered.length?filtered.slice().sort((a,b)=>(b.date?.getTime()||0)-(a.date?.getTime()||0)).map(r=>`<tr><td>${esc(r.date?r.date.toLocaleDateString('id-ID'):(r.timestamp||'-'))}</td><td>${esc(r.nama)}</td><td>${esc(r.defect)}</td><td><span class="pill">${esc(r.brand)}</span></td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.point)}</td><td class="num">${fmt(r.point2)}</td><td class="num"><b>${fmt(r.score)}</b></td><td>${esc(r.tindakan)}</td><td>${esc(r.resep)}</td><td>${esc(r.catatan)}</td><td>${r.lampiran?`<a style="color:#8ce6b4" href="${esc(r.lampiran)}" target="_blank" rel="noopener">Buka</a>`:'-'}</td></tr>`).join(''):'<tr><td colspan="12" class="empty">Tidak ada data untuk filter ini.</td></tr>';
  $('tableSummary').textContent=`Menampilkan ${fmt(filtered.length)} dari ${fmt(allRows.length)} baris · Total Qty ${fmt(qty)} · Total pencapaian ${fmt(score)} poin`;
 }
 function rank(id,items){let max=items[0]?.value||1;$(id).innerHTML=items.length?items.map((x,i)=>`<div class="rankrow"><div class="ranknum">${i+1}</div><div><div class="rankname">${esc(x.name)}</div><div class="rankbar"><i style="width:${Math.max(2,x.value/max*100)}%"></i></div></div><div class="rankval">${fmt(x.value)}</div></div>`).join(''):'<div class="empty">Belum ada data</div>'}
@@ -168,7 +171,10 @@ function drawBars(id,items){let z=canvas(id);if(!z)return;let {x,w,h}=z;x.clearR
 function drawLine(id,items){let z=canvas(id);if(!z)return;let {x,w,h}=z;x.clearRect(0,0,w,h);if(!items.length){emptyChart(x,w,h);return}let l=42,r=10,t=15,b=35,pw=w-l-r,ph=h-t-b,max=Math.max(1,...items.map(a=>a.value));x.font='10px system-ui';x.fillStyle='#9ab4a5';x.strokeStyle='#29483a';for(let i=0;i<4;i++){let y=t+ph*i/3;x.beginPath();x.moveTo(l,y);x.lineTo(w-r,y);x.stroke();x.fillText(fmt(max*(1-i/3)),2,y+3)}let pts=items.map((a,i)=>({x:l+(items.length===1?pw/2:i*pw/(items.length-1)),y:t+ph-(a.value/max*ph)}));let gr=x.createLinearGradient(0,t,0,t+ph);gr.addColorStop(0,'#20c47755');gr.addColorStop(1,'#20c47700');x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.lineTo(pts.at(-1).x,t+ph);x.lineTo(pts[0].x,t+ph);x.closePath();x.fillStyle=gr;x.fill();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.strokeStyle='#49dc91';x.lineWidth=2.5;x.stroke();pts.forEach(p=>{x.beginPath();x.arc(p.x,p.y,3.5,0,Math.PI*2);x.fillStyle='#b9f36e';x.fill()});[0,Math.floor((items.length-1)/2),items.length-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{x.fillStyle='#9ab4a5';x.fillText(items[i].name,l+(items.length===1?pw/2:i*pw/(items.length-1))-14,h-8)})}
 function drawDonut(id,items){let z=canvas(id);if(!z)return;let {x,w,h}=z;x.clearRect(0,0,w,h);if(!items.length){emptyChart(x,w,h);return}let total=items.reduce((s,a)=>s+a.value,0),cx=w*.34,cy=h*.5,r=Math.min(w*.25,h*.36),ri=r*.62,start=-Math.PI/2,colors=['#20c477','#a6e65b','#d6a34e','#62b8f5','#bd8cff','#ff8b8b','#55c7c2','#91a5ff','#d8dc78','#d78dca'];items.forEach((a,i)=>{let end=start+(total?a.value/total:0)*Math.PI*2;x.beginPath();x.arc(cx,cy,r,start,end);x.arc(cx,cy,ri,end,start,true);x.closePath();x.fillStyle=colors[i%colors.length];x.fill();start=end});x.textAlign='center';x.fillStyle='#eef8f1';x.font='bold 17px system-ui';x.fillText(fmt(total),cx,cy+3);x.font='10px system-ui';x.fillStyle='#9ab4a5';x.fillText('TOTAL',cx,cy+18);x.textAlign='left';let lx=Math.min(w*.62,w-115),ly=Math.max(15,(h-items.length*20)/2);items.slice(0,9).forEach((a,i)=>{let y=ly+i*20;x.fillStyle=colors[i%colors.length];x.fillRect(lx,y,8,8);x.fillStyle='#c3d6ca';x.font='10px system-ui';let label=a.name.length>16?a.name.slice(0,15)+'…':a.name;x.fillText(label,lx+13,y+8);x.textAlign='right';x.fillText(total?Math.round(a.value/total*100)+'%':'0%',w-5,y+8);x.textAlign='left'})}
 function emptyChart(x,w,h){x.fillStyle='#8fa99a';x.font='12px system-ui';x.textAlign='center';x.fillText('Belum ada data untuk ditampilkan',w/2,h/2)}
-function drawPoints(){$('pointRows').innerHTML=Object.entries(POINTS).sort((a,b)=>b[1]-a[1]).map(([b,p],i)=>`<tr><td>${b}</td><td class="num"><b>${p}</b></td><td>${i<3?'Premium':i<6?'Menengah atas':i<8?'Menengah':'Reguler'}</td></tr>`).join('')}
+function drawPoints(){
+ $('pointRows').innerHTML=Object.entries(POINTS).sort((a,b)=>b[1]-a[1]).map(([b,p],i)=>`<tr><td>${b}</td><td class="num"><b>${p}</b></td><td>${i<3?'Premium':i<6?'Menengah atas':i<8?'Menengah':'Reguler'}</td></tr>`).join('');
+ $('actionPointRows').innerHTML=Object.entries(ACTION_POINTS).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<tr><td>${a}</td><td class="num"><b>${p}</b></td></tr>`).join('');
+}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));setTimeout(()=>render(),30)}));
 ['fromDate','toDate','fNama','fBrand','fDefect','fAction'].forEach(id=>$(id).addEventListener('change',()=>{if(!locked)applyFilters()}));
 $('refreshBtn').onclick=loadData;
