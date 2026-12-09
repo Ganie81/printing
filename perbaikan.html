@@ -37,14 +37,14 @@ th{font-size:13px;font-weight:900}
 td{font-size:14px;font-weight:700}
 .rankname,.rankval{font-size:14px;font-weight:900}
 .pill{font-size:12px;font-weight:900}
-.status-layout{display:grid;grid-template-columns:2fr 3fr;gap:12px;align-items:stretch;margin:12px 0 16px}
-.status-message{margin:0;min-height:76px;display:flex;align-items:center;font-size:15px;font-weight:850;padding:15px 17px;overflow-wrap:anywhere}
-.motivation-box{min-width:0;min-height:76px;overflow:hidden;display:flex;align-items:center;border:1px solid #9b6500;border-radius:11px;background:linear-gradient(110deg,#29200b,#181b12);box-shadow:inset 0 0 18px #ffb00018}
-.motivation-track{display:flex;align-items:center;gap:54px;width:max-content;white-space:nowrap;animation:motivation-scroll 115s linear infinite;padding-left:100%;}
-.motivation-track span{font-size:17px;line-height:1.3;font-weight:1000;letter-spacing:.055em;color:#ffad00;text-shadow:0 0 7px #ffb00055,0 1px 0 #fff2}
+.status-layout{display:flex;align-items:center;gap:0;margin:12px 0 16px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#182c23;overflow:hidden}
+.status-message{flex:0 0 50%;width:50%;min-width:0;margin:0;padding:9px 12px;min-height:0;display:flex;align-items:center;font-size:15px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent}
+.motivation-box{flex:0 0 50%;width:50%;min-width:0;height:46px;overflow:hidden;display:flex;align-items:center;border:0;border-radius:0;background:transparent;box-shadow:none}
+.motivation-track{display:flex;align-items:center;gap:54px;width:max-content;white-space:nowrap;animation:motivation-scroll 115s linear infinite;padding-left:100%}
+.motivation-track span{font-size:16px;line-height:1.2;font-weight:1000;letter-spacing:.045em;color:#ff7a00;text-shadow:0 0 7px #ff8c0055}
 .motivation-box:hover .motivation-track{animation-play-state:paused}
 @keyframes motivation-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-@media(max-width:700px){.status-layout{grid-template-columns:1fr;gap:8px}.status-message,.motivation-box{min-height:66px}.motivation-track span{font-size:15px}.brand h1{font-size:20px}.brand .sub{font-size:11px}.brand p{font-size:12px}.btn,.tab{font-size:14px}.field label{font-size:12px}.field input,.field select{font-size:14px}.kpihead{font-size:12px}.value{font-size:29px}.card h3{font-size:16px}td{font-size:13px}}
+@media(max-width:700px){.status-layout{display:flex;min-height:44px;padding:0 7px;gap:0}.status-message{flex-basis:50%;width:50%;padding:8px 6px;font-size:12px}.motivation-box{flex-basis:50%;width:50%;height:42px}.motivation-track span{font-size:13px}.brand h1{font-size:20px}.brand .sub{font-size:11px}.brand p{font-size:12px}.btn,.tab{font-size:14px}.field label{font-size:12px}.field input,.field select{font-size:14px}.kpihead{font-size:12px}.value{font-size:29px}.card h3{font-size:16px}td{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.motivation-track{animation-duration:220s}}
 
 </style></head>
