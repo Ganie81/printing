@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#073b2a">
+<title>NO ROLL yang di cari</title>
+<style>
+:root{--green:#0b6545;--deep:#073b2a;--mint:#e9f7ef;--ink:#172b24;--muted:#6b7d75;--line:#e3ece7;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf4ee,#f7faf8 48%,#e8f0eb);font-family:Inter,Arial,sans-serif;color:var(--ink);min-height:100vh}
+.wrap{max-width:1450px;margin:auto;padding:22px}.hero{background:linear-gradient(120deg,#0b6545,#073b2a);color:white;border-radius:24px;padding:26px 28px;box-shadow:0 14px 34px #123b292b;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:-70px;top:-130px;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}
+.kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:#bce8ce}.hero h1{margin:8px 0 5px;font-size:clamp(26px,5vw,40px);letter-spacing:-1px}.hero p{margin:0;color:#d2eadb;font-size:14px}
+.statusline{display:flex;gap:9px;align-items:center;margin-top:17px;font-size:12px;color:#d5eee0}.dot{width:8px;height:8px;background:#8df0ae;border-radius:50%;box-shadow:0 0 0 4px #ffffff18}
+.panel{background:#fff;border:1px solid #e7eee9;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 8px 25px #173d2b0c}.panel h2{font-size:16px;margin:0 0 14px}.searchrow{display:flex;gap:10px}.searchrow input{flex:1;min-width:0;border:1.5px solid #d7e3dc;border-radius:13px;padding:14px 15px;font-size:16px;outline:none}.searchrow input:focus{border-color:#269567;box-shadow:0 0 0 4px #26956718}
+button,.filelabel{border:0;border-radius:12px;padding:13px 17px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.primary{background:var(--green);color:white}.primary:hover{background:#084d35}.secondary{background:#eaf5ee;color:#145b3e}.dark{background:#173b2d;color:white}.mutedbtn{background:#eef2ef;color:#52645a}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.uploadbox{border:1.5px dashed #a8c9b5;background:#f7fbf8;border-radius:15px;padding:17px;margin-top:12px}.uploadbox strong{font-size:13px}.uploadbox p{font-size:12px;color:var(--muted);margin:6px 0 12px}.upload-actions{display:flex;gap:9px;flex-wrap:wrap}.filelabel{background:#e5f3e9;color:#145b3e}.filelabel input{display:none}
+.preview{display:none;max-width:100%;max-height:280px;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
+.progress{height:7px;background:#e9f0eb;border-radius:20px;overflow:hidden;margin-top:12px;display:none}.progress span{height:100%;width:0;display:block;background:#15945f;transition:width .2s}
+.message{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;display:none;line-height:1.5}.message.info{display:block;background:#edf5ff;color:#1e4f7a}.message.error{display:block;background:#fff0ef;color:#a32920}.message.success{display:block;background:#eaf8ef;color:#17623b}
+.resulthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.count{font-size:12px;color:var(--muted);font-weight:700}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+table{width:100%;min-width:1050px;border-collapse:separate;border-spacing:0}thead th{position:sticky;top:0;background:#123f30;color:#fff;text-align:left;font-size:11px;letter-spacing:.3px;padding:13px 12px;white-space:nowrap}tbody td{padding:13px 12px;border-bottom:1px solid #edf1ee;font-size:12px;white-space:nowrap;background:white}tbody tr:nth-child(even) td{background:#f8fbf9}tbody tr:hover td{background:#eff8f2}.roll{font-weight:900;color:#0a6745}.result{font-weight:900;border-radius:30px;padding:6px 10px;display:inline-block}.layak{background:#dcfce7;color:#166534}.tidak{background:#fee2e2;color:#b42318}.lain{background:#eef2f5;color:#52616b}.empty{text-align:center;padding:30px!important;color:#7b8982}
+#reader{width:100%;max-width:520px;display:none;margin-top:14px;border-radius:14px;overflow:hidden;background:#101a15}#reader video{width:100%}
+.footer{text-align:center;color:#829087;font-size:11px;padding:22px}
+@media(max-width:650px){.wrap{padding:12px}.hero{padding:21px;border-radius:18px}.panel{padding:15px;border-radius:16px}.searchrow{flex-direction:column}.searchrow button{width:100%}.actions button,.upload-actions>*{flex:1}.tablewrap{margin-left:-2px;margin-right:-2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="kicker">WASHING • ROLL TRACEABILITY</div>
+ <h1>NO ROLL yang di cari</h1>
+ <p>Telusuri nomor roll dari database hasil pengujian washing.</p>
+ <div class="statusline"><span class="dot"></span><span id="connectionText">Menghubungkan ke database…</span></div>
+</header>
+
+<section class="panel">
+ <h2>⌕ Pencarian No Roll</h2>
+ <div class="searchrow">
+  <input id="rollInput" type="search" placeholder="Ketik nomor roll di sini…" autocomplete="off">
+  <button class="primary" id="searchBtn">Cari No Roll</button>
+ </div>
+ <div class="actions">
+  <button class="mutedbtn" id="clearBtn">↺ Bersihkan</button>
+ </div>
+ <p class="hint">Pencarian manual mencocokkan nomor roll secara tepat dengan kolom <b>no_roll</b> di tabel summary_pengujian_kain.</p>
+</section>
+
+<section class="panel">
+ <h2>▣ Scan Barcode atau Foto Kertas (OCR)</h2>
+ <div class="uploadbox">
+  <strong>Scan barcode / QR secara langsung</strong>
+  <p>Arahkan kamera HP ke barcode atau QR yang berisi nomor roll.</p>
+  <div class="upload-actions">
+   <button class="dark" id="startScan">▣ Buka Kamera Scanner</button>
+   <button class="mutedbtn" id="stopScan" style="display:none">Tutup Scanner</button>
+  </div>
+  <div id="reader"></div>
+ </div>
+ <div class="uploadbox">
+  <strong>Ambil foto atau pilih gambar kertas</strong>
+  <p>OCR akan membaca teks pada gambar, mengambil kandidat nomor roll, lalu menampilkan hanya nomor yang benar-benar ada di database.</p>
+  <div class="upload-actions">
+   <label class="filelabel">📷 Foto dengan Kamera<input id="cameraFile" type="file" accept="image/*" capture="environment"></label>
+   <label class="filelabel">▧ Pilih Foto<input id="imageFile" type="file" accept="image/*"></label>
+  </div>
+  <img id="preview" class="preview" alt="Pratinjau foto">
+  <div class="progress" id="progress"><span id="progressBar"></span></div>
+  <div class="hint" id="ocrStatus"></div>
+ </div>
+ <div id="message" class="message"></div>
+</section>
+
+<section class="panel">
+ <div class="resulthead">
+  <h2 style="margin:0">Hasil Pencarian</h2>
+  <span class="count" id="resultCount">0 data ditemukan</span>
+ </div>
+ <div class="tablewrap">
+  <table>
+   <thead><tr>
+    <th>TANGGAL</th><th>NO ROLL</th><th>KODE PRODUK</th><th>MOTIF</th><th>WARNA BLOK</th><th>MESIN WASHING</th><th>PCS KE-</th><th>GRUP WASHING</th><th>HASIL UJI</th><th>OPERATOR PENGUJIAN</th>
+   </tr></thead>
+   <tbody id="results"><tr><td colspan="10" class="empty">Masukkan nomor roll atau lakukan scan untuk memulai.</td></tr></tbody>
+  </table>
+ </div>
+</section>
+<div class="footer">Data ditampilkan hanya jika nomor roll ditemukan di database Supabase.</div>
+</div>
+
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+/* Koneksi mengikuti file cuci.html yang dilampirkan */
+const SUPABASE_URL = "https://gdsjfhrysequkzgsadzy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QrF_t-ZlES4Rq-FvJqIVeg_n9_I-Sue";
+const SUPABASE_TABLE = "summary_pengujian_kain";
+const SELECT_FIELDS = "id,timestamp,kode_roduk,no_roll,motif,warna_blok,mesin_washing,sampel,grup_washing,hasil_uji,operator_pengujian,kebijakan";
+let databaseRows = [];
+let rowsByRoll = new Map();
+let codeReader = null;
+
+const $ = id => document.getElementById(id);
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function norm(v){return String(v??"").toUpperCase().normalize("NFKC").replace(/[^A-Z0-9]/g,"");}
+function showMessage(text,type="info"){const el=$("message");el.className="message "+type;el.textContent=text;}
+function hideMessage(){$("message").className="message";$("message").textContent="";}
+function formatShiftDate(value){
+ if(!value)return "-";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return String(value);
+ // Pergantian tanggal produksi mengikuti pukul 07.00 WIB.
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(d);
+ const o={};parts.forEach(p=>o[p.type]=p.value);
+ let date=new Date(Date.UTC(+o.year,+o.month-1,+o.day));
+ if(+o.hour<7)date.setUTCDate(date.getUTCDate()-1);
+ return new Intl.DateTimeFormat("id-ID",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}).format(date);
+}
+function statusClass(row){
+ const h=String(row.hasil_uji??"").toLowerCase(),k=String(row.kebijakan??"").toLowerCase(),t=h+" "+k;
+ if(t.includes("tidak layak")||t.includes("tidak_layak")||t.includes("reject")||h==="tl"||k==="tl")return "tidak";
+ if(t.includes("layak")||t.includes("pass")||t.includes("approve")||h==="ok"||k==="ok")return "layak";
+ return "lain";
+}
+async function loadDatabase(){
+ $("connectionText").textContent="Mengambil data tabel summary_pengujian_kain…";
+ const pageSize=1000;let offset=0;const records=[];
+ while(true){
+  const url=SUPABASE_URL+"/rest/v1/"+SUPABASE_TABLE+"?select="+encodeURIComponent(SELECT_FIELDS)+"&order=id.asc";
+  const res=await fetch(url,{cache:"no-store",headers:{"apikey":SUPABASE_KEY,"Range":offset+"-"+(offset+pageSize-1),"Range-Unit":"items"}});
+  if(!res.ok)throw new Error("Supabase "+res.status+": "+await res.text());
+  const page=await res.json();if(!Array.isArray(page))throw new Error("Format data Supabase tidak valid.");
+  records.push(...page);if(page.length<pageSize)break;offset+=pageSize;
+ }
+ databaseRows=records;
+ rowsByRoll=new Map();
+ for(const row of records){const key=norm(row.no_roll);if(!key)continue;if(!rowsByRoll.has(key))rowsByRoll.set(key,[]);rowsByRoll.get(key).push(row);}
+ $("connectionText").textContent=records.length.toLocaleString("id-ID")+" baris database siap dicari";
+}
+function renderResults(rows){
+ $("resultCount").textContent=rows.length.toLocaleString("id-ID")+" data ditemukan";
+ if(!rows.length){$("results").innerHTML='<tr><td colspan="10" class="empty">Tidak ada nomor roll yang cocok dengan database.</td></tr>';return;}
+ const sorted=[...rows].sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+ $("results").innerHTML=sorted.map(r=>{
+  const st=statusClass(r),label=st==="layak"?"LAYAK":st==="tidak"?"TIDAK LAYAK":(r.hasil_uji||"-");
+  return `<tr>
+   <td>${esc(formatShiftDate(r.timestamp))}</td><td class="roll">${esc(r.no_roll)}</td><td>${esc(r.kode_roduk)}</td>
+   <td>${esc(r.motif)}</td><td>${esc(r.warna_blok)}</td><td>${esc(r.mesin_washing)}</td>
+   <td>${esc(r.sampel)}</td><td>${esc(r.grup_washing)}</td>
+   <td><span class="result ${st}">${esc(label)}</span></td><td>${esc(r.operator_pengujian)}</td>
+  </tr>`;
+ }).join("");
+}
+function findCandidates(candidates,source){
+ const found=[],seen=new Set();
+ for(const candidate of candidates){
+  const key=norm(candidate);if(!key||seen.has(key))continue;seen.add(key);
+  const matched=rowsByRoll.get(key);if(matched)found.push(...matched);
+ }
+ renderResults(found);
+ if(found.length)showMessage(source+": ditemukan "+found.length+" baris data dari "+seen.size+" kandidat nomor roll.","success");
+ else showMessage(source+": tidak ada nomor roll yang cocok persis dengan data Supabase.","error");
+}
+function searchManual(){
+ const val=$("rollInput").value.trim();if(!val){showMessage("Masukkan nomor roll terlebih dahulu.","error");return;}
+ const key=norm(val);const found=rowsByRoll.get(key)||[];renderResults(found);
+ showMessage(found.length?"Nomor roll ditemukan di database.":"Nomor roll tidak ditemukan di tabel summary_pengujian_kain.",found.length?"success":"error");
+}
+$("searchBtn").addEventListener("click",searchManual);
+$("rollInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchManual();});
+$("clearBtn").addEventListener("click",()=>{$("rollInput").value="";renderResults([]);hideMessage();$("results").innerHTML='<tr><td colspan="10" class="empty">Masukkan nomor roll atau lakukan scan untuk memulai.</td></tr>';});
+async function startLiveScan(){
+ if(!window.ZXingBrowser){showMessage("Library barcode belum termuat. Periksa koneksi internet lalu muat ulang halaman.","error");return;}
+ try{
+  $("reader").style.display="block";$("startScan").style.display="none";$("stopScan").style.display="inline-flex";
+  codeReader=new ZXingBrowser.BrowserMultiFormatReader();
+  await codeReader.decodeFromVideoDevice(undefined,"reader",(result,error)=>{
+   if(result){const text=result.getText();$("rollInput").value=text;stopLiveScan();const key=norm(text);const found=rowsByRoll.get(key)||[];renderResults(found);showMessage(found.length?"Barcode terbaca: nomor roll ditemukan.":"Barcode terbaca, tetapi nomor roll tidak ada di database.",found.length?"success":"error");}
+  });
+ }catch(e){showMessage("Kamera tidak dapat dibuka: "+e.message,"error");stopLiveScan();}
+}
+function stopLiveScan(){if(codeReader){try{codeReader.reset();}catch(e){}codeReader=null;}$("reader").style.display="none";$("startScan").style.display="inline-flex";$("stopScan").style.display="none";}
+$("startScan").addEventListener("click",startLiveScan);$("stopScan").addEventListener("click",stopLiveScan);
+
+async function processImage(file){
+ if(!file)return;
+ hideMessage();$("preview").src=URL.createObjectURL(file);$("preview").style.display="block";
+ $("progress").style.display="block";$("progressBar").style.width="0%";$("ocrStatus").textContent="Menyiapkan OCR…";
+ try{
+  if(!window.Tesseract)throw new Error("Library OCR belum termuat. Periksa koneksi internet.");
+  const result=await Tesseract.recognize(file,"eng",{logger:m=>{
+   if(m.status==="recognizing text"){$("progressBar").style.width=Math.round((m.progress||0)*100)+"%";$("ocrStatus").textContent="Membaca teks pada foto… "+Math.round((m.progress||0)*100)+"%";}
+  }});
+  const text=result.data.text||"";$("ocrStatus").textContent="Teks berhasil dibaca. Memeriksa nomor roll pada database…";
+  const candidates=extractRollCandidates(text);
+  if(!candidates.length){renderResults([]);showMessage("OCR tidak menemukan kandidat nomor roll yang dapat diperiksa. Coba foto lebih dekat, fokus, dan lurus.","error");$("ocrStatus").textContent=text.slice(0,500)||"Tidak ada teks terbaca.";return;}
+  $("ocrStatus").textContent="Kandidat terdeteksi: "+candidates.join(", ");
+  findCandidates(candidates,"Hasil OCR");
+ }catch(e){showMessage("Gagal memproses foto: "+e.message,"error");$("ocrStatus").textContent="OCR gagal.";}
+ finally{setTimeout(()=>$("progress").style.display="none",700);}
+}
+function extractRollCandidates(text){
+ const tokens=(text.toUpperCase().match(/[A-Z0-9][A-Z0-9./_-]{2,}/g)||[]);
+ const known=new Set(rowsByRoll.keys()),candidates=[];
+ for(const token of tokens){
+  const cleaned=token.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,"");
+  if(cleaned.length>=3)candidates.push(cleaned);
+  // OCR sometimes inserts spaces/hyphens into an otherwise continuous roll ID.
+  const compact=norm(cleaned);
+  if(compact.length>=3&&known.has(compact))candidates.push(compact);
+ }
+ return [...new Set(candidates)].slice(0,300);
+}
+$("cameraFile").addEventListener("change",e=>processImage(e.target.files[0]));
+$("imageFile").addEventListener("change",e=>processImage(e.target.files[0]));
+
+(async()=>{try{await loadDatabase();}catch(e){$("connectionText").textContent="Koneksi database gagal";showMessage("Tidak dapat memuat data Supabase. "+e.message+" Pastikan izin SELECT (RLS) tabel summary_pengujian_kain mengizinkan akses.","error");}})();
+</script>
+</body>
+</html>
