@@ -184,34 +184,128 @@ async function startLiveScan(){
 function stopLiveScan(){if(codeReader){try{codeReader.reset();}catch(e){}codeReader=null;}$("reader").style.display="none";$("startScan").style.display="inline-flex";$("stopScan").style.display="none";}
 $("startScan").addEventListener("click",startLiveScan);$("stopScan").addEventListener("click",stopLiveScan);
 
+function preprocessImage(file){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   try{
+    const maxSide=2600,scale=Math.min(3,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+    const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(img,0,0,w,h);
+    const data=ctx.getImageData(0,0,w,h),px=data.data;
+    // Grayscale + contrast + adaptive-ish threshold to make small printed IDs clearer.
+    for(let i=0;i<px.length;i+=4){
+     const gray=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+     const contrast=Math.max(0,Math.min(255,(gray-128)*1.65+128));
+     const value=contrast<178?0:255;
+     px[i]=px[i+1]=px[i+2]=value;px[i+3]=255;
+    }
+    ctx.putImageData(data,0,0);
+    URL.revokeObjectURL(url);resolve(canvas);
+   }catch(e){URL.revokeObjectURL(url);reject(e);}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Foto tidak dapat dibuka."));};
+  img.src=url;
+ });
+}
 async function processImage(file){
  if(!file)return;
  hideMessage();$("preview").src=URL.createObjectURL(file);$("preview").style.display="block";
- $("progress").style.display="block";$("progressBar").style.width="0%";$("ocrStatus").textContent="Menyiapkan OCR…";
+ $("progress").style.display="block";$("progressBar").style.width="0%";$("ocrStatus").textContent="Memperbesar dan memperjelas foto…";
  try{
   if(!window.Tesseract)throw new Error("Library OCR belum termuat. Periksa koneksi internet.");
-  const result=await Tesseract.recognize(file,"eng",{logger:m=>{
-   if(m.status==="recognizing text"){$("progressBar").style.width=Math.round((m.progress||0)*100)+"%";$("ocrStatus").textContent="Membaca teks pada foto… "+Math.round((m.progress||0)*100)+"%";}
-  }});
-  const text=result.data.text||"";$("ocrStatus").textContent="Teks berhasil dibaca. Memeriksa nomor roll pada database…";
-  const candidates=extractRollCandidates(text);
-  if(!candidates.length){renderResults([]);showMessage("OCR tidak menemukan kandidat nomor roll yang dapat diperiksa. Coba foto lebih dekat, fokus, dan lurus.","error");$("ocrStatus").textContent=text.slice(0,500)||"Tidak ada teks terbaca.";return;}
-  $("ocrStatus").textContent="Kandidat terdeteksi: "+candidates.join(", ");
-  findCandidates(candidates,"Hasil OCR");
- }catch(e){showMessage("Gagal memproses foto: "+e.message,"error");$("ocrStatus").textContent="OCR gagal.";}
- finally{setTimeout(()=>$("progress").style.display="none",700);}
-}
-function extractRollCandidates(text){
- const tokens=(text.toUpperCase().match(/[A-Z0-9][A-Z0-9./_-]{2,}/g)||[]);
- const known=new Set(rowsByRoll.keys()),candidates=[];
- for(const token of tokens){
-  const cleaned=token.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,"");
-  if(cleaned.length>=3)candidates.push(cleaned);
-  // OCR sometimes inserts spaces/hyphens into an otherwise continuous roll ID.
-  const compact=norm(cleaned);
-  if(compact.length>=3&&known.has(compact))candidates.push(compact);
+  const prepared=await preprocessImage(file);
+  $("ocrStatus").textContent="Membaca tulisan pada foto yang sudah diperjelas…";
+  const result=await Tesseract.recognize(prepared,"eng",{
+   logger:m=>{
+    if(m.status==="recognizing text"){
+     $("progressBar").style.width=Math.round((m.progress||0)*100)+"%";
+     $("ocrStatus").textContent="Membaca nomor pada foto… "+Math.round((m.progress||0)*100)+"%";
+    }
+   },
+   tessedit_pageseg_mode:"11",
+   tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_/."
+  });
+  const ocrText=result.data.text||"";
+  $("ocrStatus").textContent="Mencocokkan hasil bacaan dengan nomor Roll di Supabase…";
+  const matches=matchOcrTextToDatabase(ocrText);
+  const foundRows=[],seenRows=new Set();
+  for(const key of matches){
+   for(const row of (rowsByRoll.get(key)||[])){
+    const identity=String(row.id??(row.no_roll+"|"+row.timestamp));
+    if(!seenRows.has(identity)){seenRows.add(identity);foundRows.push(row);}
+   }
+  }
+  renderResults(foundRows);
+  if(matches.length){
+   showMessage("OCR selesai: "+matches.length+" nomor Roll terverifikasi di database ("+foundRows.length+" baris data).","success");
+   $("ocrStatus").textContent="Nomor Roll ditemukan: "+matches.join(", ");
+  }else{
+   showMessage("OCR belum menemukan nomor Roll yang cukup cocok dengan database. Coba foto lebih dekat, lurus, terang, dan fokus pada kolom No. Barcode.","error");
+   $("ocrStatus").textContent="Teks OCR terbaca, tetapi tidak ada nomor Roll yang dapat diverifikasi. Hasil bacaan: "+ocrText.slice(0,350);
+  }
+ }catch(e){
+  showMessage("Gagal memproses foto: "+e.message,"error");$("ocrStatus").textContent="OCR gagal.";
+ }finally{
+  setTimeout(()=>$("progress").style.display="none",700);
  }
- return [...new Set(candidates)].slice(0,300);
+}
+function levenshtein(a,b){
+ if(Math.abs(a.length-b.length)>2)return 99;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const cur=[i];let rowMin=i;
+  for(let j=1;j<=b.length;j++){
+   const v=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+   cur[j]=v;if(v<rowMin)rowMin=v;
+  }
+  if(rowMin>2)return 99;
+  prev=cur;
+ }
+ return prev[b.length];
+}
+function matchOcrTextToDatabase(text){
+ const known=[...rowsByRoll.keys()];
+ if(!known.length||!text)return [];
+ const matched=new Set();
+
+ // OCR often inserts spaces or confuses one character. Compare short text fragments
+ // against real database IDs; never return a value that is not already in Supabase.
+ const lines=text.toUpperCase().split(/\r?\n/);
+ const fragments=new Set();
+ for(const line of lines){
+  const words=(line.match(/[A-Z0-9]+/g)||[]).filter(x=>x.length>=3);
+  for(let i=0;i<words.length;i++){
+   for(let n=1;n<=3&&i+n<=words.length;n++){
+    const joined=words.slice(i,i+n).join("");
+    if(joined.length>=4&&joined.length<=24)fragments.add(norm(joined));
+   }
+  }
+ }
+ const candidates=[...fragments].filter(x=>x.length>=5&&x.length<=18);
+ // Exact matches are preferred before allowing a one-character OCR correction.
+ for(const fragment of candidates){if(rowsByRoll.has(fragment))matched.add(fragment);}
+ if(matched.size)return [...matched];
+
+ // For each OCR fragment, accept only one uniquely closest database value.
+ // This avoids guessing when two different Roll IDs look equally similar.
+ for(const fragment of candidates){
+  let best=99,bestKey=null,tied=false;
+  for(const key of known){
+   if(key.length<5||key.length>18||Math.abs(key.length-fragment.length)>1)continue;
+   const d=levenshtein(key,fragment);
+   if(d<best){best=d;bestKey=key;tied=false;}
+   else if(d===best&&d<99&&key!==bestKey){tied=true;}
+   if(best===0)break;
+  }
+  const allowed=fragment.length>=10?1:1;
+  if(bestKey&&best<=allowed&&!tied)matched.add(bestKey);
+ }
+ return [...matched];
 }
 $("cameraFile").addEventListener("change",e=>processImage(e.target.files[0]));
 $("imageFile").addEventListener("change",e=>processImage(e.target.files[0]));
